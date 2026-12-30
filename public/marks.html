@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Semester Marks</title>
+<style>body{font-family:sans-serif;max-width:850px;margin:30px auto;padding:0 16px}select{padding:8px}table{border-collapse:collapse;width:100%;margin-top:20px}th,td{border:1px solid #ccc;padding:8px;text-align:center}th{background:#eef2ff}</style>
+<p><a href="/">Back to portal</a></p>
+<h2>Semester-wise marks</h2>
+<select id="pick"></select>
+<div id="out" style="overflow:auto"></div>
+<script>
+const subjects = ["English","Mathematics","Programming","DBMS","Computer Networks"];
+const pick = document.getElementById("pick"), out = document.getElementById("out");
+const row = (tag, cells) => "<tr>" + cells.map(c => "<" + tag + ">" + c + "</" + tag + ">").join("") + "</tr>";
+(async () => {
+  const r = await fetch("/api/students");
+  if (!r.ok) { out.textContent = "Please log in on the portal first."; return; }
+  const list = await r.json();
+  list.forEach((s, i) => pick.add(new Option(s.id + " - " + s.name, i)));
+  const show = () => {
+    const sems = (list[pick.value]?.marks.semesters || []).slice().sort((a, b) => a.sem - b.sem);
+    if (!sems.length) { out.textContent = "No semester marks found."; return; }
+    out.innerHTML = "<table>" + row("th", ["Semester", ...subjects, "Total", "%"]) + sems.map(m => {
+      const total = subjects.reduce((t, k) => t + Number(m[k] || 0), 0);
+      return row("td", [Number(m.sem), ...subjects.map(k => Number(m[k] || 0)), total, (total / subjects.length).toFixed(1)]);
+    }).join("") + "</table>";
+  };
+  pick.onchange = show;
+  show();
+})();
+</script>
