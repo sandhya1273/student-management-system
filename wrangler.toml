@@ -10,7 +10,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "student-management-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "377ebc2f-54e0-4f81-af72-9c84f52df6f8"
 
 [[r2_buckets]]
 binding = "PHOTOS"
