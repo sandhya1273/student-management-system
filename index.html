@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Student Management System</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">🎓</span><div><strong>Student Management System</strong><small>Academic administration portal</small></div></div>
+    <button id="logoutBtn" class="btn btn-light hidden">Log out</button>
+  </header>
+
+  <main class="container">
+    <section id="loginView" class="login-layout">
+      <div class="welcome-panel">
+        <span class="eyebrow">CAMPUS PORTAL</span>
+        <h1>Manage student information in one place.</h1>
+        <p>Student records, academic marks, attendance and department reports.</p>
+        <div class="department-pills"><span>CSE</span><span>ECE</span><span>IT</span><span>EEE</span><span>MECH</span><span>CIVIL</span></div>
+      </div>
+      <form id="loginForm" class="panel login-card">
+        <h2>Sign in</h2><p class="muted">Use your administrator or student account.</p>
+        <label>Username<input id="username" autocomplete="username" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primary full" type="submit">Login</button>
+        <p id="loginMessage" class="message" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="page-heading"><div><span class="eyebrow">OVERVIEW</span><h1 id="welcomeTitle">Dashboard</h1><p id="roleText" class="muted"></p></div></div>
+      <nav class="tabs" id="adminTabs">
+        <button class="tab active" data-view="dashboard">Dashboard</button>
+        <button class="tab" data-view="students">Students</button>
+        <button class="tab" data-view="attendance">Attendance</button>
+        <button class="tab" data-view="reports">Reports</button>
+        <button class="tab" data-view="backup">Backup & Restore</button>
+      </nav>
+
+      <section id="dashboardView" class="view">
+        <div class="stats-grid">
+          <article class="stat-card"><span>Total students</span><strong id="totalStudents">0</strong></article>
+          <article class="stat-card"><span>Departments</span><strong>6</strong></article>
+          <article class="stat-card"><span>Attendance records</span><strong id="totalAttendance">0</strong></article>
+        </div>
+        <div class="section-heading"><div><h2>Departments</h2><p class="muted">Choose a department to view its students.</p></div></div>
+        <div id="departmentGrid" class="department-grid"></div>
+      </section>
+
+      <section id="studentsView" class="view hidden">
+        <div class="section-heading"><div><h2>Student directory</h2><p class="muted">Search, add, edit and manage student records.</p></div><button id="addStudentBtn" class="btn btn-primary">+ Add student</button></div>
+        <div class="toolbar"><input id="studentSearch" placeholder="Search by name or ID"><select id="departmentFilter"><option value="">All departments</option><option>CSE</option><option>ECE</option><option>IT</option><option>EEE</option><option>MECH</option><option>CIVIL</option></select></div>
+        <div id="studentTableWrap" class="table-wrap"></div>
+      </section>
+
+      <section id="attendanceView" class="view hidden">
+        <div class="section-heading"><div><h2>Attendance management</h2><p class="muted">Record or update a student's daily attendance.</p></div></div>
+        <form id="attendanceForm" class="panel form-grid">
+          <label>Student<select id="attendanceStudent" required></select></label>
+          <label>Date<input id="attendanceDate" type="date" required></label>
+          <label>Status<select id="attendanceStatus"><option>Present</option><option>Absent</option><option>Late</option></select></label>
+          <button class="btn btn-primary" type="submit">Save attendance</button>
+        </form>
+        <div class="section-heading"><h2>Attendance history</h2></div>
+        <div id="attendanceTable" class="table-wrap"></div>
+      </section>
+
+      <section id="reportsView" class="view hidden">
+        <div class="section-heading"><div><h2>Department reports</h2><p class="muted">Download a PDF report for any department.</p></div></div>
+        <div id="reportDepartments" class="report-grid"></div>
+        <div class="panel report-panel"><h2>Attendance report</h2><div class="toolbar"><label>From<input id="reportFrom" type="date"></label><label>To<input id="reportTo" type="date"></label><button id="attendanceReportBtn" class="btn btn-primary">Download attendance CSV</button></div></div>
+      </section>
+
+      <section id="backupView" class="view hidden">
+        <div class="panel backup-panel"><h2>Backup and restore</h2><p class="muted">Download student and attendance records as a JSON backup. Keep the file somewhere safe.</p><button id="backupBtn" class="btn btn-primary">Download backup</button><hr><h3>Restore from backup</h3><p class="warning">Restoring replaces current student and attendance records. Take a fresh backup first.</p><input id="backupFile" type="file" accept=".json,application/json"><button id="restoreBtn" class="btn btn-danger">Restore backup</button></div>
+      </section>
+    </section>
+    <p id="globalMessage" class="message" role="status"></p>
+  </main>
+
+  <dialog id="studentDialog" class="modal">
+    <form id="studentForm" method="dialog">
+      <div class="modal-heading"><h2 id="studentDialogTitle">Add student</h2><button type="button" class="icon-button" id="closeDialog">✕</button></div>
+      <input id="formStudentId" type="hidden">
+      <div class="form-grid">
+        <label>Student ID<input id="formId" required maxlength="30"></label>
+        <label>Full name<input id="formName" required maxlength="100"></label>
+        <label>Department<select id="formDepartment" required><option value="">Select department</option><option>CSE</option><option>ECE</option><option>IT</option><option>EEE</option><option>MECH</option><option>CIVIL</option></select></label>
+        <label>Email<input id="formEmail" type="email"></label>
+        <label>Phone<input id="formPhone" type="tel"></label>
+        <label>Student login password (optional on add)<input id="formPassword" type="password" minlength="8"></label>
+      </div>
+      <h3>Subject marks</h3>
+      <div class="marks-grid">
+        <label>English<input id="markEnglish" type="number" min="0" max="100" value="0"></label>
+        <label>Mathematics<input id="markMathematics" type="number" min="0" max="100" value="0"></label>
+        <label>Programming<input id="markProgramming" type="number" min="0" max="100" value="0"></label>
+        <label>DBMS<input id="markDBMS" type="number" min="0" max="100" value="0"></label>
+        <label>Computer Networks<input id="markNetworks" type="number" min="0" max="100" value="0"></label>
+      </div>
+      <div class="modal-actions"><button type="button" id="cancelStudent" class="btn btn-light">Cancel</button><button type="submit" class="btn btn-primary">Save student</button></div>
+    </form>
+  </dialog>
+  <dialog id="photoDialog" class="modal">
+    <form id="photoForm" method="dialog"><div class="modal-heading"><h2>Upload photograph</h2><button type="button" id="closePhotoDialog" class="icon-button">✕</button></div><input id="photoStudentId" type="hidden"><label>Select image (JPG, PNG or WEBP; max 2 MB)<input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" required></label><div class="modal-actions"><button type="button" id="cancelPhoto" class="btn btn-light">Cancel</button><button type="submit" class="btn btn-primary">Upload</button></div></form>
+  </dialog>
+  <script src="/app.js"></script>
+</body>
+</html>
